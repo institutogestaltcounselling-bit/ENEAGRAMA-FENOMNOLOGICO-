@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instrumento Fenomenológico del Carácter</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.header p {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+/* Timer y Progress */
+.info-bar {
+    background: #f8f9fa;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.timer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.timer-icon {
+    font-size: 24px;
+}
+
+.timer-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.progress-info {
+    font-size: 16px;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.progress-bar-container {
+    height: 6px;
+    background: #e9ecef;
+    margin: 0;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    transition: width 0.3s ease;
+    width: 0%;
+}
+
+/* Content Area */
+.content {
+    padding: 40px 30px;
+    min-height: 400px;
+}
+
+/* Instrucciones Iniciales */
+.instrucciones {
+    text-align: center;
+    padding: 20px;
+}
+
+.instrucciones h2 {
+    color: #495057;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+.instrucciones p {
+    color: #6c757d;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.instrucciones ul {
+    text-align: left;
+    max-width: 600px;
+    margin: 20px auto;
+    color: #495057;
+    line-height: 1.8;
+}
+
+.instrucciones li {
+    margin-bottom: 10px;
+}
+
+.instrucciones .highlight {
+    background: #fff3cd;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #ffc107;
+    margin: 20px 0;
+}
+
+/* Bloque de Test */
+.bloque {
+    display: none;
+}
+
+.bloque.active {
+    display: block;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.bloque-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.bloque-header h2 {
+    color: #495057;
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.bloque-header p {
+    color: #6c757d;
+    font-size: 15px;
+}
+
+/* Secciones MÁS y MENOS */
+.seccion {
+    margin-bottom: 35px;
+}
+
+.seccion-titulo {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.seccion-mas .seccion-titulo {
+    background: #d4edda;
+    color: #155724;
+    border-left: 5px solid #28a745;
+}
+
+.seccion-menos .seccion-titulo {
+    background: #f8d7da;
+    color: #721c24;
+    border-left: 5px solid #dc3545;
+}
+
+.seccion-subtitulo {
+    color: #6c757d;
+    font-size: 14px;
+    margin-bottom: 15px;
+    padding-left: 20px;
+}
+
+.adjetivos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding: 0 10px;
+}
+
+.adjetivo-card {
+    background: #f8f9fa;
+    border: 3px solid #e9ecef;
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 70px;
+}
+
+.adjetivo-card:hover:not(.disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.adjetivo-card input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: #667eea;
+    pointer-events: none;
+}
+
+.adjetivo-card.selected-mas {
+    background: #d4edda;
+    border-color: #28a745;
+    border-width: 3px;
+}
+
+.adjetivo-card.selected-menos {
+    background: #f8d7da;
+    border-color: #dc3545;
+    border-width: 3px;
+}
+
+.adjetivo-card.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    background: #e9ecef;
+}
+
+.adjetivo-card.disabled input[type="checkbox"] {
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.adjetivo-nombre {
+    font-size: 18px;
+    font-weight: 600;
+    color: #212529;
+}
+
+/* Navigation */
+.navigation {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    padding-top: 30px;
+    margin-top: 30px;
+    border-top: 2px solid #e9ecef;
+}
+
+.btn {
+    padding: 14px 35px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+    font-size: 18px;
+    padding: 16px 40px;
+}
+
+.btn-success:hover {
+    background: #218838;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+}
+
+/* Contador de selecciones */
+.contador {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 20px;
+    background: #e9ecef;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.contador-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.contador-badge {
+    background: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.contador-badge.completo {
+    background: #28a745;
+    color: white;
+}
+
+/* Informe */
+.informe {
+    display: none;
+}
+
+.informe.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+.informe-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.informe-header h2 {
+    color: #495057;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.informe-header p {
+    color: #6c757d;
+    font-size: 16px;
+}
+
+.resultado-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 20px;
+}
+
+.resultado-card h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    opacity: 0.9;
+}
+
+.resultado-card .valor {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.resultado-card .descripcion {
+    font-size: 15px;
+    opacity: 0.85;
+}
+
+.resultados-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.resultado-item {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.resultado-item h4 {
+    color: #495057;
+    font-size: 14px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.resultado-item .valor {
+    color: #212529;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.resultado-item .descripcion {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.indicador {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.indicador-barra {
+    flex: 1;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.indicador-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.nivel-alta { background: #28a745 !important; }
+.nivel-media { background: #ffc107 !important; }
+.nivel-baja { background: #dc3545 !important; }
+
+.acciones-informe {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+/* Alert */
+.alert {
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: none;
+}
+
+.alert.show {
+    display: block;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-warning {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    color: #856404;
+}
+
+.alert-danger {
+    background: #f8d7da;
+    border-left: 4px solid #dc3545;
+    color: #721c24;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        border-radius: 0;
+    }
+    
+    .header h1 {
+        font-size: 24px;
+    }
+    
+    .content {
+        padding: 30px 20px;
+    }
+    
+    .info-bar {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .adjetivos-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .navigation {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .resultados-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Print */
+@media print {
+    body {
+        background: white;
+    }
+    
+    .container {
+        box-shadow: none;
+    }
+    
+    .info-bar, .navigation, .btn {
+        display: none !important;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>🎭 Instrumento Fenomenológico del Carácter</h1>
+        <p>Descubre tu función dominante del Eneagrama</p>
+    </div>
+
+    <!-- Info Bar -->
+    <div class="info-bar">
+        <div class="timer">
+            <span class="timer-icon">⏱️</span>
+            <span class="timer-text">Tiempo: <span id="timer">10:00</span></span>
+        </div>
+        <div class="progress-info">
+            <span id="progress-text">Preparado para comenzar</span>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Alert -->
+        <div class="alert alert-warning" id="alert"></div>
+
+        <!-- Instrucciones -->
+        <div class="instrucciones" id="instrucciones">
+            <h2>Bienvenido al Test</h2>
+            <p>Este instrumento te ayudará a identificar tu función dominante del carácter según el modelo fenomenológico del Eneagrama.</p>
+            
+            <ul>
+                <li><strong>24 bloques</strong> de adjetivos a evaluar</li>
+                <li>En cada bloque verás <strong>4 adjetivos</strong></li>
+            </ul>
+            
+            <div class="highlight">
+                <strong>📌 Instrucciones importantes:</strong>
+                <ul style="margin-top: 10px;">
+                    <li>Selecciona <strong style="color: #28a745;">2 adjetivos que MÁS te describen</strong></li>
+                    <li>Selecciona <strong style="color: #dc3545;">2 adjetivos que MENOS te describen</strong></li>
+                    <li><strong>⚠️ IMPORTANTE:</strong> No puedes seleccionar el mismo adjetivo en ambas categorías</li>
+                    <li><strong>⚠️ IMPORTANTE:</strong> Solo 2 selecciones por categoría (no puedes marcar los 4)</li>
+                </ul>
+            </div>
+
+            <ul>
+                <li>Tiempo sugerido: <strong>10 minutos</strong></li>
+                <li>Responde de forma <strong>intuitiva y honesta</strong></li>
+            </ul>
+
+            <button class="btn btn-primary" onclick="iniciarTest()" style="margin: 30px auto; display: flex;">
+                Iniciar Test →
+            </button>
+        </div>
+
+        <!-- Bloques del Test -->
+        <div id="contenedor"></div>
+
+        <!-- Informe Final -->
+        <div class="informe" id="informe"></div>
+    </div>
+</div>
+
+<script>
+
+/* ==========================
+   CONFIGURACIÓN
+========================== */
+
+const tiempoTotal = 600;
+let tiempo = tiempoTotal;
+let timerInterval = null;
+let bloqueActual = 0;
+let testIniciado = false;
+
+/* Tipos del Eneagrama */
+const tipos = {
+    1: "E1 – Función Estructuradora",
+    2: "E2 – Función Sintonizadora",
+    3: "E3 – Función Proyectiva",
+    4: "E4 – Función Diferenciadora",
+    5: "E5 – Función Reservadora",
+    6: "E6 – Función Verificadora",
+    7: "E7 – Función Movilizadora",
+    8: "E8 – Función Delimitadora",
+    9: "E9 – Función Armonizadora"
+};
+
+const descripciones = {
+    1: "Orientación hacia el orden, la precisión y la mejora continua. Búsqueda de excelencia y corrección.",
+    2: "Capacidad de sintonía emocional con otros. Orientación hacia las relaciones y el apoyo afectivo.",
+    3: "Enfoque en metas, eficiencia y proyección de imagen. Orientación hacia el logro y el éxito.",
+    4: "Sensibilidad estética y emocional profunda. Búsqueda de autenticidad y significado único.",
+    5: "Observación analítica y reserva de energía. Tendencia a la autonomía y la comprensión profunda.",
+    6: "Vigilancia anticipatoria y búsqueda de seguridad. Lealtad a sistemas y personas de confianza.",
+    7: "Apertura a experiencias y posibilidades. Optimismo y búsqueda de satisfacción y variedad.",
+    8: "Afirmación de límites y protección del espacio propio. Franqueza directa y fortaleza.",
+    9: "Búsqueda de armonía y evitación de conflictos. Adaptabilidad y serenidad."
+};
+
+/* Informes detallados fenomenológicos */
+const informeDetallado = {
+    1: {
+        organizacion: "Tu organización predominante se articula en torno a la función estructuradora (E1). La experiencia se organiza a través del orden, la precisión y la búsqueda de mejora. El sistema busca coherencia interna y corrección. No se trata solo de perfeccionismo; es necesidad de mantener la experiencia en una estructura ordenada.",
+        flexibilidad: "En su forma flexible, esta función aporta claridad, responsabilidad y capacidad de mejora continua. Cuando se rigidiza, puede generar autocrítica excesiva, rigidez normativa o dificultad para aceptar lo imperfecto.",
+        funcion_psiquica: "La función dominante es la corrección interna. El carácter se estructura alrededor de un ideal interno de cómo deberían ser las cosas. En origen, esta función protege frente al caos o la pérdida de control. Cuando se exagera, puede convertirse en crítica constante hacia uno mismo y el entorno.",
+        autoestima: "La autoestima se vincula a hacer las cosas correctamente y mantener coherencia con principios internos. Cometer errores o salirse de la norma interna puede vivirse como amenaza profunda.",
+        campo_corporal: "Tensión contenida, postura erguida, movimientos controlados y precisos. La energía se retiene en el diafragma y los hombros.",
+        relegada: "La espontaneidad y el placer pueden percibirse como irresponsabilidad. Al relegar esta energía (E7), el sistema mantiene control pero puede perder conexión con el disfrute.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia dispersión y evitación (dinámica hacia E7). La estructura se fragmenta en búsqueda de alivio.",
+        integracion: "La integración ocurre cuando la función estructuradora incorpora serenidad y aceptación (movimiento hacia E9). El orden se acompaña de paz interna.",
+        amor: "En el E1 el amor se vive como compromiso y mejora mutua. Se teme decepcionar o no estar a la altura de los ideales compartidos."
+    },
+    2: {
+        organizacion: "Tu organización predominante se articula en torno a la función sintonizadora (E2). La experiencia se organiza a través de la conexión emocional y la atención a las necesidades del otro. El sistema busca cercanía, reconocimiento afectivo y sentirse necesario. No se trata solo de ayuda; es necesidad de mantener vínculos que confirmen el valor propio.",
+        flexibilidad: "En su forma flexible, esta función aporta empatía genuina, generosidad y capacidad de crear vínculos profundos. Cuando se rigidiza, puede generar dependencia afectiva, manipulación sutil o dificultad para reconocer las propias necesidades.",
+        funcion_psiquica: "La función dominante es la sintonización emocional. El carácter se estructura alrededor de la capacidad de captar y responder a las necesidades emocionales ajenas. En origen, esta función asegura vinculación y pertenencia. Cuando se exagera, puede llevar a la pérdida de contacto con los propios deseos.",
+        autoestima: "La autoestima se vincula a ser querido y sentirse indispensable para otros. Ser rechazado o percibirse como innecesario puede vivirse como amenaza profunda.",
+        campo_corporal: "Energía que se proyecta hacia el otro, expresividad facial marcada, contacto físico frecuente. La energía se concentra en el pecho y los brazos.",
+        relegada: "La autonomía y el espacio emocional pueden percibirse como frialdad o distancia amenazante. Al relegar esta energía (E4), el sistema mantiene cercanía pero puede perder límites claros.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia exigencia agresiva (dinámica hacia E8). La entrega se transforma en demanda directa.",
+        integracion: "La integración ocurre cuando la función sintonizadora incorpora autenticidad y contacto con el dolor propio (movimiento hacia E4). La conexión con otros se acompaña de conexión interna.",
+        amor: "En el E2 el amor se vive como entrega y cuidado activo. Se teme no ser amado por quien se es, sino por lo que se da."
+    },
+    3: {
+        organizacion: "Tu organización predominante se articula en torno a la función proyectiva (E3). La experiencia se organiza a través de metas, eficiencia y proyección de imagen valorada. El sistema busca logro, reconocimiento y confirmación externa de valor. No se trata solo de ambición; es necesidad de mantener una imagen exitosa que valide la existencia.",
+        flexibilidad: "En su forma flexible, esta función aporta productividad, adaptabilidad social y capacidad de materializar objetivos. Cuando se rigidiza, puede generar desconexión de la experiencia interna, sobreadaptación o identificación total con el rol.",
+        funcion_psiquica: "La función dominante es la orientación al logro. El carácter se estructura alrededor de la capacidad de alcanzar metas y proyectar una imagen de éxito. En origen, esta función asegura reconocimiento y pertenencia. Cuando se exagera, puede llevar a la pérdida de contacto con el yo auténtico.",
+        autoestima: "La autoestima se vincula a los logros conseguidos y la admiración que generan. Fracasar o mostrarse vulnerable puede vivirse como amenaza profunda.",
+        campo_corporal: "Energía orientada hacia adelante, movimientos eficientes, postura que proyecta confianza. La energía se moviliza desde el plexo solar.",
+        relegada: "La receptividad y el no-hacer pueden percibirse como pasividad improductiva. Al relegar esta energía (E9), el sistema mantiene dinamismo pero puede perder contacto con el ser.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia conformismo paralizante (dinámica hacia E9). La orientación al logro se colapsa en evitación.",
+        integracion: "La integración ocurre cuando la función proyectiva incorpora autenticidad y contacto con el fracaso (movimiento hacia E6). El éxito se acompaña de honestidad sobre las limitaciones.",
+        amor: "En el E3 el amor se vive como admiración mutua y construcción compartida. Se teme ser amado por la imagen y no por el yo real."
+    },
+    4: {
+        organizacion: "Tu organización predominante se articula en torno a la función diferenciadora (E4). La experiencia se organiza a través de la búsqueda de autenticidad, significado profundo y singularidad. El sistema busca identidad única y expresión de lo auténtico. No se trata solo de sensibilidad; es necesidad de mantener contacto con la profundidad emocional.",
+        flexibilidad: "En su forma flexible, esta función aporta creatividad, profundidad emocional y capacidad de dar sentido a la experiencia. Cuando se rigidiza, puede generar dramatización, envidia o fijación en lo que falta.",
+        funcion_psiquica: "La función dominante es la diferenciación singular. El carácter se estructura alrededor de la creación de una identidad única y significativa. En origen, esta función busca reconocimiento de lo especial y único. Cuando se exagera, puede llevar a la melancolía crónica o la sensación perpetua de carencia.",
+        autoestima: "La autoestima se vincula a sentirse único y auténtico. Percibirse como ordinario o superficial puede vivirse como amenaza profunda.",
+        campo_corporal: "Energía concentrada en el mundo interno, expresividad intensa, movimientos que expresan estados emocionales. La energía se retiene en el corazón.",
+        relegada: "La sintonía con el estado ordinario y la satisfacción simple pueden percibirse como superficialidad. Al relegar esta energía (E2), el sistema mantiene profundidad pero puede perder contacto con la alegría cotidiana.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia sobreadaptación afectiva (dinámica hacia E2). La autenticidad se sacrifica por conexión.",
+        integracion: "La integración ocurre cuando la función diferenciadora incorpora acción y presencia ordinaria (movimiento hacia E1). La singularidad se acompaña de estructura.",
+        amor: "En el E4 el amor se vive como encuentro profundo y reconocimiento de lo único. Se teme ser abandonado por no ser suficientemente especial."
+    },
+    5: {
+        organizacion: "Tu organización predominante se articula en torno a la función reservadora (E5). La experiencia se organiza a través de la observación, el análisis y la conservación de recursos internos. El sistema busca comprensión, autonomía y espacio para procesar. No se trata solo de conocimiento; es necesidad de mantener la energía protegida y el mundo a distancia segura.",
+        flexibilidad: "En su forma flexible, esta función aporta claridad analítica, objetividad y capacidad de síntesis conceptual. Cuando se rigidiza, puede generar aislamiento, avaricia de conocimiento o desconexión emocional.",
+        funcion_psiquica: "La función dominante es la retención y observación. El carácter se estructura alrededor de la necesidad de entender antes de actuar y de preservar recursos. En origen, esta función protege frente a la invasión o el agotamiento. Cuando se exagera, puede llevar al aislamiento total.",
+        autoestima: "La autoestima se vincula a la competencia intelectual y la autonomía. Sentirse invadido o depender de otros puede vivirse como amenaza profunda.",
+        campo_corporal: "Energía contenida, movimientos mínimos, presencia discreta. La energía se retrae hacia la cabeza, desconectándose del cuerpo.",
+        relegada: "La expresión impulsiva y el contacto emocional directo pueden percibirse como desbordamiento amenazante. Al relegar esta energía (E8), el sistema mantiene control pero puede perder vitalidad.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia hiperactividad dispersa (dinámica hacia E7). La retención se invierte en movimiento compulsivo.",
+        integracion: "La integración ocurre cuando la función reservadora incorpora contacto y asertividad (movimiento hacia E8). La observación se acompaña de presencia comprometida.",
+        amor: "En el E5 el amor se vive como compartir el espacio interno sin perder autonomía. Se teme la invasión o la demanda emocional excesiva."
+    },
+    6: {
+        organizacion: "Tu organización predominante se articula en torno a la función verificadora (E6). La experiencia se organiza a través de la anticipación de amenazas, la búsqueda de seguridad y la lealtad a sistemas de referencia. El sistema busca certeza, previsión y pertenencia confiable. No se trata solo de miedo; es necesidad de verificar constantemente la realidad y prepararse para lo que pueda venir.",
+        flexibilidad: "En su forma flexible, esta función aporta previsión, lealtad genuina y capacidad de análisis de riesgos. Cuando se rigidiza, puede generar desconfianza crónica, parálisis anticipatoria o dependencia de autoridades externas.",
+        funcion_psiquica: "La función dominante es la vigilancia anticipatoria. El carácter se estructura alrededor de la detección y prevención de peligros. En origen, esta función asegura supervivencia y pertenencia. Cuando se exagera, puede generar ansiedad perpetua.",
+        autoestima: "La autoestima se vincula a sentirse preparado y pertenecer a algo confiable. La incertidumbre o la traición pueden vivirse como amenaza profunda.",
+        campo_corporal: "Tensión vigilante, movimientos cautelosos, mirada alerta. La energía oscila entre contracción (miedo) y expansión defensiva (contrafobia).",
+        relegada: "La confianza ciega y la acción sin preparación pueden percibirse como ingenuidad peligrosa. Al relegar esta energía (E3), el sistema mantiene alerta pero puede perder espontaneidad.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia orientación compulsiva al logro (dinámica hacia E3). La duda se transforma en acción defensiva.",
+        integracion: "La integración ocurre cuando la función verificadora incorpora serenidad y confianza básica (movimiento hacia E9). La vigilancia se acompaña de paz interna.",
+        amor: "En el E6 el amor se vive como lealtad y compromiso probado. Se teme el abandono o la traición de la confianza depositada."
+    },
+    7: {
+        organizacion: "Tu organización predominante se articula en torno a la función movilizadora (E7). La experiencia se organiza a través de la apertura de posibilidades. El sistema busca expansión, alternativas y estímulo. No se trata solo de entusiasmo; es necesidad de mantener la experiencia en movimiento.",
+        flexibilidad: "En su forma flexible, esta función aporta creatividad, optimismo y capacidad de adaptación rápida. Cuando se rigidiza, puede generar evitación del malestar o dispersión.",
+        funcion_psiquica: "La función dominante es la anticipación positiva. El carácter se estructura alrededor de la búsqueda de opciones que mantengan libertad interna. En origen, esta función protege frente a la limitación o el dolor. Cuando se exagera, puede evitar profundizar en experiencias incómodas.",
+        autoestima: "La autoestima se vincula a la libertad y la capacidad de elegir. Sentirse atrapado puede vivirse como amenaza profunda.",
+        campo_corporal: "Energía expansiva, movimiento ágil, expresividad amplia.",
+        relegada: "La disciplina y el límite pueden percibirse como restricción. Al relegar esta energía (E1), el sistema mantiene libertad pero puede perder estructura.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia rigidez normativa (dinámica hacia E1). La movilidad se transforma en control defensivo.",
+        integracion: "La integración ocurre cuando la función movilizadora incorpora profundidad y foco (movimiento hacia E5). La expansión se acompaña de concentración.",
+        amor: "En el E7 el amor se vive como experiencia compartida y entusiasmo. Se teme la pérdida de libertad o el estancamiento emocional."
+    },
+    8: {
+        organizacion: "Tu organización predominante se articula en torno a la función delimitadora (E8). La experiencia se organiza a través de la afirmación de límites, la protección del territorio propio y el ejercicio de la fuerza. El sistema busca autonomía, control y evitación de la vulnerabilidad. No se trata solo de poder; es necesidad de mantener la experiencia bajo control directo.",
+        flexibilidad: "En su forma flexible, esta función aporta liderazgo natural, protección de los débiles y franqueza directa. Cuando se rigidiza, puede generar dominancia excesiva, negación de la vulnerabilidad o confrontación innecesaria.",
+        funcion_psiquica: "La función dominante es la afirmación territorial. El carácter se estructura alrededor de la necesidad de no ser controlado ni vulnerado. En origen, esta función protege frente a la invasión o el sometimiento. Cuando se exagera, puede convertirse en negación de toda debilidad.",
+        autoestima: "La autoestima se vincula a la fuerza, la autonomía y la capacidad de proteger. Mostrarse vulnerable o ser controlado puede vivirse como amenaza profunda.",
+        campo_corporal: "Energía intensa y presente, movimientos directos y contundentes, ocupación amplia del espacio. La energía se concentra en el vientre y la pelvis.",
+        relegada: "La receptividad y la dependencia pueden percibirse como debilidad inaceptable. Al relegar esta energía (E5), el sistema mantiene fortaleza pero puede perder capacidad de análisis.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia retracción analítica (dinámica hacia E5). La fuerza se retira hacia la observación distante.",
+        integracion: "La integración ocurre cuando la función delimitadora incorpora vulnerabilidad y ternura (movimiento hacia E2). La fuerza se acompaña de apertura emocional.",
+        amor: "En el E8 el amor se vive como protección y lealtad incondicional. Se teme la traición o que el otro use la vulnerabilidad mostrada en su contra."
+    },
+    9: {
+        organizacion: "Tu organización predominante se articula en torno a la función armonizadora (E9). La experiencia se organiza a través de la búsqueda de paz interna, la evitación de conflictos y la fusión con el entorno. El sistema busca serenidad, estabilidad y ausencia de perturbación. No se trata solo de tranquilidad; es necesidad de mantener la experiencia sin fricciones que obliguen a la acción.",
+        flexibilidad: "En su forma flexible, esta función aporta mediación natural, receptividad genuina y capacidad de ver múltiples perspectivas. Cuando se rigidiza, puede generar inercia, autoolvido o resistencia pasiva.",
+        funcion_psiquica: "La función dominante es la evitación del conflicto. El carácter se estructura alrededor de la búsqueda de armonía y la minimización de la propia importancia. En origen, esta función protege frente a la separación o el rechazo. Cuando se exagera, puede llevar a la pérdida total de contacto con los propios deseos.",
+        autoestima: "La autoestima se vincula a mantener la paz y ser aceptado sin esfuerzo. El conflicto abierto o la expresión de rabia pueden vivirse como amenaza profunda.",
+        campo_corporal: "Energía difusa y receptiva, movimientos suaves y adaptados, presencia que se funde con el entorno. La energía se distribuye uniformemente, evitando concentración.",
+        relegada: "La afirmación directa y el conflicto pueden percibirse como agresión destructiva. Al relegar esta energía (E3), el sistema mantiene calma pero puede perder presencia activa.",
+        presion: "Bajo presión, el sistema puede desplazarse hacia hiperactividad compulsiva (dinámica hacia E6). La calma se transforma en ansiedad controladora.",
+        integracion: "La integración ocurre cuando la función armonizadora incorpora acción y afirmación (movimiento hacia E3). La paz se acompaña de presencia activa.",
+        amor: "En el E9 el amor se vive como fusión tranquila y aceptación incondicional. Se teme el conflicto que pueda romper la conexión."
+    }
+};
+
+const polar = {
+    1: 7, 7: 1,
+    2: 4, 4: 2,
+    3: 9, 9: 3,
+    5: 8, 8: 5,
+    6: 3
+};
+
+/* 24 bloques - 4 adjetivos por bloque */
+const bloques = [
+    ["Firme","Metódico","Entusiasta","Reservad@"],
+    ["Competente","Pacífic@","Cercan@","Previsor"],
+    ["Singular","Flexible","Riguros@","Disponible"],
+    ["Creativ@","Observador@","Leal","Decidid@"],
+    
+    ["Estable","Eficaz","Determinad@","Seren@"],
+    ["Analític@","Productiv@","Afectiv@","Disciplinad@"],
+    ["Versátil","Precavid@","Intenso","Ordenad@"],
+    ["Expresiv@","Comprometid@","Ingenios@","Protector@"],
+    
+    ["Reservad@","Colaborador@","Adaptable","Estratégic@"],
+    ["Moderad@","Preciso","Espontáne@","Autónom@"],
+    ["Confiable","Direct@","Implicad@","Reflexiv@"],
+    ["Resolutiv@","Seguro","Profund@","Observador@"],
+    
+    ["Optimista","Disciplinad@","Cercan@","Competente"],
+    ["Conciliador@","Previsor","Competente","Decidid@"],
+    ["Metódico","Previsor","Resolutiv@","Firme"],
+    ["Disciplinad@","Confiable","Estratégic@","Reservad@"],
+    
+    ["Seren@","Profund@","Disponible","Observador@"],
+    ["Conciliador@","Reflexiv@","Afectiv@","Adaptable"],
+    ["Ordenad@","Direct@","Moderad@","Preciso"],
+    ["Protector@","Estable","Exigente","Seguro"],
+    
+    ["Pacífic@","Analític@","Precavid@","Versátil"],
+    ["Autónom@","Previsor","Flexible","Selectiv@"],
+    ["Leal","Ingenios@","Cercan@","Intenso"],
+    ["Eficaz","Implicad@","Productiv@","Creativ@"]
+];
+
+function detectarTipo(palabra) {
+    const mapa = {
+        1: ["Metódico","Riguros@","Exigente","Disciplinad@","Ordenad@","Preciso","Sistemátic@"],
+        2: ["Cercan@","Disponible","Afectiv@","Implicad@","Colaborador@"],
+        3: ["Eficaz","Competente","Resolutiv@","Productiv@","Estratégic@"],
+        4: ["Intenso","Profund@","Singular","Expresiv@","Creativ@","Reflexiv@"],
+        5: ["Reservad@","Observador@","Autónom@","Analític@","Discret@","Selectiv@"],
+        6: ["Precavid@","Leal","Confiable","Previsor","Comprometid@"],
+        7: ["Entusiasta","Versátil","Espontáne@","Flexible","Optimista","Ingenios@"],
+        8: ["Firme","Direct@","Determinad@","Protector@","Seguro","Decidid@"],
+        9: ["Pacífic@","Conciliador@","Seren@","Adaptable","Estable","Moderad@"]
+    };
+    
+    for (let tipo in mapa) {
+        if (mapa[tipo].includes(palabra)) return parseInt(tipo);
+    }
+    return null;
+}
+
+/* ==========================
+   FUNCIONES PRINCIPALES
+========================== */
+
+function iniciarTest() {
+    testIniciado = true;
+    document.getElementById('instrucciones').style.display = 'none';
+    renderBloques();
+    mostrarBloque(0);
+    iniciarTimer();
+    actualizarProgreso();
+}
+
+function renderBloques() {
+    const contenedor = document.getElementById('contenedor');
+    
+    bloques.forEach((bloque, i) => {
+        let html = `
+            <div class="bloque" id="bloque${i}">
+                <div class="bloque-header">
+                    <h2>Bloque ${i + 1} de ${bloques.length}</h2>
+                    <p>Selecciona 2 adjetivos que MÁS te describen y 2 que MENOS te describen</p>
+                </div>
+                
+                <div class="contador">
+                    <div class="contador-item">
+                        <span style="color: #28a745;">✓ MÁS:</span>
+                        <span class="contador-badge" id="contador-mas-${i}">0/2</span>
+                    </div>
+                    <div class="contador-item">
+                        <span style="color: #dc3545;">✗ MENOS:</span>
+                        <span class="contador-badge" id="contador-menos-${i}">0/2</span>
+                    </div>
+                </div>
+                
+                <!-- Sección MÁS -->
+                <div class="seccion seccion-mas">
+                    <div class="seccion-titulo">
+                        ✓ Adjetivos que MÁS me describen
+                    </div>
+                    <div class="seccion-subtitulo">Selecciona exactamente 2 adjetivos:</div>
+                    <div class="adjetivos-grid">
+        `;
+        
+        bloque.forEach(adj => {
+            html += `
+                <div class="adjetivo-card" id="card-mas-${i}-${adj}" onclick="toggleSeleccion(${i}, '${adj}', 'mas')">
+                    <span class="adjetivo-nombre">${adj}</span>
+                    <input type="checkbox" id="mas-${i}-${adj}">
+                </div>
+            `;
+        });
+        
+        html += `
+                    </div>
+                </div>
+                
+                <!-- Sección MENOS -->
+                <div class="seccion seccion-menos">
+                    <div class="seccion-titulo">
+                        ✗ Adjetivos que MENOS me describen
+                    </div>
+                    <div class="seccion-subtitulo">Selecciona exactamente 2 adjetivos:</div>
+                    <div class="adjetivos-grid">
+        `;
+        
+        bloque.forEach(adj => {
+            html += `
+                <div class="adjetivo-card" id="card-menos-${i}-${adj}" onclick="toggleSeleccion(${i}, '${adj}', 'menos')">
+                    <span class="adjetivo-nombre">${adj}</span>
+                    <input type="checkbox" id="menos-${i}-${adj}">
+                </div>
+            `;
+        });
+        
+        html += `
+                    </div>
+                </div>
+                
+                <div class="navigation">
+                    ${i > 0 ? `<button class="btn btn-secondary" onclick="cambiarBloque(${i - 1})">← Anterior</button>` : ''}
+                    ${i < bloques.length - 1 ? 
+                        `<button class="btn btn-primary" id="btnNext${i}" onclick="cambiarBloque(${i + 1})" disabled>Siguiente →</button>` : 
+                        `<button class="btn btn-success" id="btnFinalizar" onclick="calcular()" disabled>✓ Finalizar y Ver Resultados</button>`
+                    }
+                </div>
+            </div>
+        `;
+        
+        contenedor.innerHTML += html;
+    });
+}
+
+function toggleSeleccion(bloqueIdx, adjetivo, tipo) {
+    const checkbox = document.getElementById(`${tipo}-${bloqueIdx}-${adjetivo}`);
+    const card = document.getElementById(`card-${tipo}-${bloqueIdx}-${adjetivo}`);
+    
+    // Si la card está deshabilitada, no hacer nada
+    if (card.classList.contains('disabled')) {
+        mostrarAlerta(`❌ No puedes seleccionar "${adjetivo}" en ambas categorías (MÁS y MENOS).`, 'danger');
+        return;
+    }
+    
+    // Obtener las selecciones actuales del mismo tipo (excluyendo el actual)
+    const checkboxesTipo = Array.from(document.querySelectorAll(`input[id^="${tipo}-${bloqueIdx}-"]:checked`))
+        .filter(cb => cb.id !== checkbox.id);
+    
+    // Si está marcado, desmarcarlo
+    if (checkbox.checked) {
+        checkbox.checked = false;
+        card.classList.remove(`selected-${tipo}`);
+        // Habilitar en la categoría opuesta
+        actualizarEstadoOpuesto(bloqueIdx, adjetivo, tipo, false);
+    } else {
+        // Verificar si ya hay 2 seleccionados
+        if (checkboxesTipo.length >= 2) {
+            mostrarAlerta(`⚠️ Solo puedes seleccionar 2 adjetivos para "${tipo === 'mas' ? 'MÁS' : 'MENOS'}". Desmarca uno primero.`, 'warning');
+            checkbox.checked = false; // Asegurar que no se marque
+            return;
+        }
+        
+        // Marcar
+        checkbox.checked = true;
+        card.classList.add(`selected-${tipo}`);
+        // Deshabilitar en la categoría opuesta
+        actualizarEstadoOpuesto(bloqueIdx, adjetivo, tipo, true);
+    }
+    
+    actualizarContador(bloqueIdx);
+    validarBloque(bloqueIdx);
+}
+
+function actualizarEstadoOpuesto(bloqueIdx, adjetivo, tipoActual, estaSeleccionado) {
+    const tipoOpuesto = tipoActual === 'mas' ? 'menos' : 'mas';
+    const cardOpuesto = document.getElementById(`card-${tipoOpuesto}-${bloqueIdx}-${adjetivo}`);
+    const checkboxOpuesto = document.getElementById(`${tipoOpuesto}-${bloqueIdx}-${adjetivo}`);
+    
+    if (estaSeleccionado) {
+        // Deshabilitar en la categoría opuesta
+        cardOpuesto.classList.add('disabled');
+        checkboxOpuesto.disabled = true;
+    } else {
+        // Habilitar en la categoría opuesta
+        cardOpuesto.classList.remove('disabled');
+        checkboxOpuesto.disabled = false;
+    }
+}
+
+function actualizarContador(bloqueIdx) {
+    const countMas = document.querySelectorAll(`input[id^="mas-${bloqueIdx}-"]:checked`).length;
+    const countMenos = document.querySelectorAll(`input[id^="menos-${bloqueIdx}-"]:checked`).length;
+    
+    const badgeMas = document.getElementById(`contador-mas-${bloqueIdx}`);
+    const badgeMenos = document.getElementById(`contador-menos-${bloqueIdx}`);
+    
+    badgeMas.textContent = `${countMas}/2`;
+    badgeMenos.textContent = `${countMenos}/2`;
+    
+    badgeMas.classList.toggle('completo', countMas === 2);
+    badgeMenos.classList.toggle('completo', countMenos === 2);
+}
+
+function validarBloque(idx) {
+    const countMas = document.querySelectorAll(`input[id^="mas-${idx}-"]:checked`).length;
+    const countMenos = document.querySelectorAll(`input[id^="menos-${idx}-"]:checked`).length;
+    
+    const btnNext = document.getElementById(`btnNext${idx}`);
+    const btnFinalizar = document.getElementById('btnFinalizar');
+    
+    const completo = (countMas === 2 && countMenos === 2);
+    
+    if (btnNext) btnNext.disabled = !completo;
+    if (btnFinalizar) btnFinalizar.disabled = !completo;
+    
+    if (completo) {
+        ocultarAlerta();
+    }
+}
+
+function cambiarBloque(nuevoIdx) {
+    const countMas = document.querySelectorAll(`input[id^="mas-${bloqueActual}-"]:checked`).length;
+    const countMenos = document.querySelectorAll(`input[id^="menos-${bloqueActual}-"]:checked`).length;
+    
+    if (countMas !== 2 || countMenos !== 2) {
+        mostrarAlerta('⚠️ Por favor, selecciona exactamente 2 adjetivos que MÁS te describen y 2 que MENOS te describen.', 'warning');
+        return;
+    }
+    
+    mostrarBloque(nuevoIdx);
+}
+
+function mostrarBloque(idx) {
+    document.querySelectorAll('.bloque').forEach(b => b.classList.remove('active'));
+    document.getElementById(`bloque${idx}`).classList.add('active');
+    bloqueActual = idx;
+    actualizarProgreso();
+    actualizarContador(idx);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function actualizarProgreso() {
+    const progreso = ((bloqueActual + 1) / bloques.length) * 100;
+    document.getElementById('progressBar').style.width = progreso + '%';
+    document.getElementById('progress-text').textContent = 
+        `Bloque ${bloqueActual + 1} de ${bloques.length}`;
+}
+
+function mostrarAlerta(mensaje, tipo = 'warning') {
+    const alert = document.getElementById('alert');
+    alert.className = 'alert alert-' + tipo + ' show';
+    alert.textContent = mensaje;
+    
+    setTimeout(() => {
+        ocultarAlerta();
+    }, 5000);
+}
+
+function ocultarAlerta() {
+    document.getElementById('alert').classList.remove('show');
+}
+
+function iniciarTimer() {
+    timerInterval = setInterval(() => {
+        if (tiempo > 0) {
+            tiempo--;
+            const minutos = Math.floor(tiempo / 60);
+            const segundos = tiempo % 60;
+            document.getElementById('timer').textContent = 
+                `${minutos}:${segundos.toString().padStart(2, '0')}`;
+        } else {
+            clearInterval(timerInterval);
+            document.getElementById('timer').textContent = 'Tiempo agotado';
+        }
+    }, 1000);
+}
+
+/* ==========================
+   CÁLCULO DE RESULTADOS
+========================== */
+
+function calcular() {
+    for (let i = 0; i < bloques.length; i++) {
+        const countMas = document.querySelectorAll(`input[id^="mas-${i}-"]:checked`).length;
+        const countMenos = document.querySelectorAll(`input[id^="menos-${i}-"]:checked`).length;
+        
+        if (countMas !== 2 || countMenos !== 2) {
+            mostrarAlerta(`⚠️ Por favor, completa el Bloque ${i + 1} antes de finalizar.`, 'warning');
+            mostrarBloque(i);
+            return;
+        }
+    }
+    
+    if (timerInterval) clearInterval(timerInterval);
+    
+    let II = {}, IR = {};
+    for (let t = 1; t <= 9; t++) {
+        II[t] = 0;
+        IR[t] = 0;
+    }
+    
+    bloques.forEach((bloque, i) => {
+        const masChecked = document.querySelectorAll(`input[id^="mas-${i}-"]:checked`);
+        masChecked.forEach(checkbox => {
+            const valor = checkbox.id.split('-').slice(2).join('-');
+            const t = detectarTipo(valor);
+            if (t) II[t]++;
+        });
+        
+        const menosChecked = document.querySelectorAll(`input[id^="menos-${i}-"]:checked`);
+        menosChecked.forEach(checkbox => {
+            const valor = checkbox.id.split('-').slice(2).join('-');
+            const t = detectarTipo(valor);
+            if (t) IR[t]++;
+        });
+    });
+    
+    let IE = {};
+    for (let t = 1; t <= 9; t++) {
+        IE[t] = II[t] - (IR[t] * 0.7);
+    }
+    
+    let FD = Object.keys(IE).reduce((a, b) => IE[a] > IE[b] ? a : b);
+    FD = parseInt(FD);
+    
+    let FR = polar[FD] || null;
+    
+    let coherencia = "Media";
+    let coherenciaColor = "nivel-media";
+    let coherenciaPct = 50;
+    
+    if (II[FD] >= 12) {
+        coherencia = "Alta";
+        coherenciaColor = "nivel-alta";
+        coherenciaPct = 85;
+    } else if (II[FD] >= 8) {
+        coherencia = "Media-Alta";
+        coherenciaColor = "nivel-media";
+        coherenciaPct = 65;
+    } else if (II[FD] <= 5) {
+        coherencia = "Baja";
+        coherenciaColor = "nivel-baja";
+        coherenciaPct = 30;
+    }
+    
+    let integracion = "Moderada";
+    let integracionColor = "nivel-media";
+    let integracionPct = 50;
+    
+    if (FR) {
+        if (IR[FR] >= 10) {
+            integracion = "Baja";
+            integracionColor = "nivel-baja";
+            integracionPct = 25;
+        } else if (IR[FR] <= 4) {
+            integracion = "Alta";
+            integracionColor = "nivel-alta";
+            integracionPct = 85;
+        } else if (IR[FR] <= 7) {
+            integracion = "Media-Alta";
+            integracionColor = "nivel-media";
+            integracionPct = 65;
+        }
+    }
+    
+    mostrarInforme(FD, FR, coherencia, coherenciaColor, coherenciaPct, integracion, integracionColor, integracionPct, II, IE);
+}
+
+function mostrarInforme(FD, FR, coherencia, coherenciaColor, coherenciaPct, integracion, integracionColor, integracionPct, II, IE) {
+    document.getElementById('contenedor').style.display = 'none';
+    
+    const info = informeDetallado[FD];
+    const informe = document.getElementById('informe');
+    
+    informe.innerHTML = `
+        <div class="informe-header">
+            <h2>📊 Informe Fenomenológico del Carácter</h2>
+            <p>Análisis estructural de tu organización caracterológica</p>
+        </div>
+        
+        <!-- Organización Nuclear -->
+        <div class="resultado-card">
+            <h3>Organización Nuclear – ${tipos[FD]}</h3>
+            <div class="descripcion" style="font-size: 16px; line-height: 1.7; opacity: 1;">
+                ${info.organizacion}
+            </div>
+        </div>
+        
+        <!-- Flexibilidad vs Rigidez -->
+        <div class="resultado-item" style="margin-bottom: 20px;">
+            <h4>Forma Flexible y Rigidizada</h4>
+            <p style="color: #495057; line-height: 1.7; margin-top: 10px; font-size: 15px;">
+                ${info.flexibilidad}
+            </p>
+        </div>
+        
+        <div class="resultados-grid">
+            <!-- Función Psíquica -->
+            <div class="resultado-item">
+                <h4>🧠 Función Psíquica</h4>
+                <p style="color: #495057; line-height: 1.7; margin-top: 10px; font-size: 14px;">
+                    ${info.funcion_psiquica}
+                </p>
+            </div>
+            
+            <!-- Regulación de Autoestima -->
+            <div class="resultado-item">
+                <h4>💎 Regulación de Autoestima</h4>
+                <p style="color: #495057; line-height: 1.7; margin-top: 10px; font-size: 14px;">
+                    ${info.autoestima}
+                </p>
+            </div>
+        </div>
+        
+        <!-- Campo Corporal -->
+        <div class="resultado-item" style="margin-bottom: 20px; border-left-color: #28a745;">
+            <h4>🌊 Campo Corporal</h4>
+            <p style="color: #495057; line-height: 1.7; margin-top: 10px; font-size: 15px;">
+                ${info.campo_corporal}
+            </p>
+        </div>
+        
+        ${FR ? `
+        <!-- Función Relegada -->
+        <div class="resultado-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); margin-bottom: 20px;">
+            <h3>Función Relegada – Eje ${FD} ↔ ${FR}</h3>
+            <div class="descripcion" style="font-size: 16px; line-height: 1.7; opacity: 1;">
+                Si la función relegada detectada es ${tipos[FR]}:<br><br>
+                ${info.relegada}
+            </div>
+        </div>
+        ` : ''}
+        
+        <div class="resultados-grid">
+            <!-- Dinámica en Presión -->
+            <div class="resultado-item" style="border-left-color: #dc3545;">
+                <h4>⚡ Dinámica en Presión</h4>
+                <p style="color: #495057; line-height: 1.7; margin-top: 10px; font-size: 14px;">
+                    ${info.presion}
+                </p>
+            </div>
+            
+            <!-- Movimiento de Integración -->
+            <div class="resultado-item" style="border-left-color: #28a745;">
+                <h4>🌱 Movimiento de Integración</h4>
+                <p style="color: #495057; line-height: 1.7; margin-top: 10px; font-size: 14px;">
+                    ${info.integracion}
+                </p>
+            </div>
+        </div>
+        
+        <!-- Forma de Amar -->
+        <div class="resultado-item" style="margin-bottom: 20px; border-left-color: #e83e8c;">
+            <h4>💝 Forma de Amar</h4>
+            <p style="color: #495057; line-height: 1.7; margin-top: 10px; font-size: 15px;">
+                ${info.amor}
+            </p>
+        </div>
+        
+        <!-- Indicadores Cuantitativos -->
+        <div class="resultado-card" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%); margin-bottom: 20px;">
+            <h3>Indicadores Estructurales</h3>
+            <div class="resultados-grid" style="margin-top: 20px;">
+                <div style="color: white;">
+                    <h4 style="color: rgba(255,255,255,0.8); font-size: 13px;">COHERENCIA ESTRUCTURAL</h4>
+                    <div class="valor" style="font-size: 28px; margin: 8px 0;">${coherencia}</div>
+                    <div class="descripcion" style="font-size: 14px;">
+                        Consistencia interna: ${coherencia === "Alta" ? "Estructura bien definida" : 
+                                                 coherencia.includes("Media") ? "Estructura en desarrollo" : 
+                                                 "Estructura difusa"}
+                    </div>
+                    <div class="indicador" style="margin-top: 12px;">
+                        <div class="indicador-barra">
+                            <div class="indicador-fill ${coherenciaColor}" style="width: ${coherenciaPct}%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                ${FR ? `
+                <div style="color: white;">
+                    <h4 style="color: rgba(255,255,255,0.8); font-size: 13px;">NIVEL DE INTEGRACIÓN</h4>
+                    <div class="valor" style="font-size: 28px; margin: 8px 0;">${integracion}</div>
+                    <div class="descripcion" style="font-size: 14px;">
+                        Integración polar: ${integracion === "Alta" ? "Polaridad bien integrada" : 
+                                             integracion.includes("Media") ? "Integración en proceso" : 
+                                             "Polaridad escindida"}
+                    </div>
+                    <div class="indicador" style="margin-top: 12px;">
+                        <div class="indicador-barra">
+                            <div class="indicador-fill ${integracionColor}" style="width: ${integracionPct}%"></div>
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
+            </div>
+        </div>
+        
+        <!-- Notas de Interpretación -->
+        <div class="resultado-item" style="background: #fff3cd; border-left-color: #ffc107;">
+            <h4 style="color: #856404;">📋 Notas de Interpretación</h4>
+            <p style="color: #856404; line-height: 1.7; margin-top: 10px; font-size: 14px;">
+                Este informe describe <strong>tendencias estructurales</strong>, no rasgos fijos. La organización del carácter 
+                es un sistema vivo que puede flexibilizarse con trabajo consciente. Los patrones detectados representan 
+                modos habituales de organizar la experiencia, no límites definitivos.
+                <br><br>
+                La <strong>coherencia ${coherencia.toLowerCase()}</strong> sugiere ${
+                    coherencia === "Alta" ? "una estructura caracterológica consolidada, con alta predictibilidad en las respuestas automáticas" :
+                    coherencia.includes("Media") ? "una estructura en transición o con variabilidad según el contexto" :
+                    "múltiples estrategias activas o una organización aún no consolidada"
+                }.
+                ${FR ? `<br><br>
+                La <strong>integración ${integracion.toLowerCase()}</strong> de la función relegada indica ${
+                    integracion === "Alta" ? "un trabajo consciente previo con esta polaridad o capacidad natural de acceso flexible" :
+                    integracion.includes("Media") ? "acceso parcial a la función complementaria, con posibilidad de desarrollo" :
+                    "una escisión marcada que puede ser fuente tanto de conflicto como de crecimiento potencial"
+                }.` : ''}
+            </p>
+        </div>
+        
+        <div class="acciones-informe">
+            <button class="btn btn-primary" onclick="window.print()">📄 Imprimir / Guardar PDF</button>
+            <button class="btn btn-secondary" onclick="location.reload()">🔄 Realizar Nuevo Test</button>
+        </div>
+    `;
+    
+    informe.classList.add('active');
+    
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progress-text').textContent = 'Test completado';
+}
+
+</script>
+
+</body>
+</html>
